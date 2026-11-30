@@ -16,6 +16,8 @@ import { AcuerdoseguimientoComponent } from './acuerdoseguimiento/acuerdoseguimi
 import { AcuerdosegbeneficioComponent } from './acuerdosegbeneficio/acuerdosegbeneficio.component';
 import { FianzasComponent } from './fianzas/fianzas.component';
 import { PygseguimientoComponent } from './pygseguimiento/pygseguimiento.component';
+import { SeguimientobeneficiosComponent } from './seguimientobeneficios/seguimientobeneficios.component';
+import { ListacontactosnavidadComponent } from './listacontactosnavidad/listacontactosnavidad.component';
 
 const homeRoutes: Routes = [
   {
@@ -39,7 +41,9 @@ const homeRoutes: Routes = [
       { path: 'acserv/ingreso', component: AcuerdoservicioComponent },
       { path: 'acserv/ingreso/:id', component: AcuerdoservicioComponent },
       { path: 'acserv/seguimiento', component: AcuerdoseguimientoComponent },
+      { path: 'acserv/seguimientoBeneficios', component: SeguimientobeneficiosComponent },
       { path: 'acserv/seguimiento/beneficios/:id', component: AcuerdosegbeneficioComponent },
+      { path: 'listadosNavidad', component: ListacontactosnavidadComponent },
       { path: 'notificacion-fianzas', component: FianzasComponent }
     ]
   }

@@ -33,7 +33,13 @@
                             <p class="ml-3" style="color: white;">Listado</p>
                         </a>
                     </li>
-
+                    <li class="nav-item" *ngIf="rolUsuario == 18 || rolUsuario == 30">
+                        <a routerLink="/home/acserv/seguimientoBeneficios" class="nav-link d-flex align-items-center"
+                            routerLinkActive="active" (click)="SetActive($event)">
+                            <i class="nav-icon fas fa-clipboard" style="color: white;"></i>
+                            <p class="ml-3" style="color: white;">Seg. Beneficios</p>
+                        </a>
+                    </li>
                 </ul>
             </li>
             <!-- CheckList -->
@@ -113,6 +119,14 @@
                     </li>
                 </ul>
             </li>
+            <li class="nav-item">
+    <a routerLink="/home/listadosNavidad"
+        class="nav-link d-flex align-items-center"
+        routerLinkActive="active" (click)="SetActive($event)">
+        <i class="nav-icon fas fa-gift" style="color: white;"></i>
+        <p class="ml-3" style="color: white;">List. Navidad</p>
+    </a>
+</li>
         </ul>
     </nav>
 </div>

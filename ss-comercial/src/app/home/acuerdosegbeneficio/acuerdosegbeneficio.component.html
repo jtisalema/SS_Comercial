@@ -53,10 +53,35 @@
                             </div>
 
                             <!-- Beneficios -->
-                            <div class="beneficios-header mb-3" *ngIf="lstValoresAgregados.length > 0">
+                            <div class="beneficios-header mb-3" *ngIf="lstBeneficios.length > 0">
                                 <span class="titulo-beneficios">
                                     Beneficios para el cliente
                                 </span>
+                            </div>
+
+                            <!-- Resumen financiero: valores de padres vs. gasto de los detalles -->
+                            <div class="row resumen-general mb-3" *ngIf="lstBeneficios.length > 0">
+                                <div class="col-md-4 mb-2 mb-md-0">
+                                    <div class="resumen-indicador">
+                                        <span class="resumen-etiqueta">Valor total ofrecido</span>
+                                        <strong>{{ resumenBeneficios.ofrecido | currency:'USD':'symbol':'1.2-2' }}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-2 mb-md-0">
+                                    <div class="resumen-indicador">
+                                        <span class="resumen-etiqueta">Gasto general registrado</span>
+                                        <strong>{{ resumenBeneficios.gasto | currency:'USD':'symbol':'1.2-2' }}</strong>
+                                        <small>{{ resumenBeneficios.cantidad }} unidades registradas</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="resumen-indicador resumen-saldo"
+                                        [ngClass]="{'resumen-saldo-negativo': resumenBeneficios.diferencia < 0}">
+                                        <span class="resumen-etiqueta">Diferencia / saldo disponible</span>
+                                        <strong>{{ resumenBeneficios.diferencia | currency:'USD':'symbol':'1.2-2' }}</strong>
+                                        <small *ngIf="resumenBeneficios.diferencia < 0">Excedente sobre el monto ofrecido</small>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- TABLA -->
@@ -68,11 +93,11 @@
                                         <!-- HEADER -->
                                         <ng-template pTemplate="header">
                                             <tr>
-                                                <th style="width: 25%;">Nombre</th>
-                                                <th style="width: 40%;">Detalle</th>
-                                                <th style="width: 10%;" class="text-center">Fec.Max.Cumpl.</th>
-                                                <th style="width: 10%;" class="text-center">Cantidad</th>
-                                                <th style="width: 15%;" class="text-right">Valor</th>
+                                                <th style="width: 23%;">Nombre</th>
+                                                <th style="width: 32%;">Detalle</th>
+                                                <th style="width: 12%;" class="text-center">Fec.Max.Cumpl.</th>
+                                                <th style="width: 9%;" class="text-center">Cantidad</th>
+                                                <th style="width: 14%;" class="text-right">Valor</th>
                                                 <th style="width: 10%;" class="text-center">Acciones</th>
                                             </tr>
                                         </ng-template>
@@ -115,7 +140,7 @@
 
                                                     <!-- PADRES → AGREGAR -->
                                                     <button *ngIf="rowNode?.level == 0" class="btn-add"
-                                                        pTooltip="Agregar hijo" tooltipPosition="top"
+                                                        pTooltip="Agregar detalle" tooltipPosition="top"
                                                         (click)="agregarHijo(rowNode)">
 
                                                         <i class="fas fa-plus"></i>
@@ -137,7 +162,7 @@
                                             <tr *ngIf="rowNode.level > 0 && esUltimoHijo(rowNode)" class="fila-total">
 
                                                 <td colspan="3" class="label-total">
-                                                    TOTAL
+                                                    TOTAL GASTADO EN EL DETALLE
                                                 </td>
 
                                                 <td class="text-center cantidad-total">
@@ -151,6 +176,17 @@
 
                                                 <td></td>
 
+                                            </tr>
+                                            <tr *ngIf="rowNode.level > 0 && esUltimoHijo(rowNode)" class="fila-diferencia">
+                                                <td colspan="4" class="text-right label-diferencia">
+                                                    Diferencia vs. valor ofrecido
+                                                    ({{ getTotales(getPadre(rowNode)).ofrecido | currency:'USD':'symbol':'1.2-2' }})
+                                                </td>
+                                                <td class="text-right valor-diferencia"
+                                                    [ngClass]="{'saldo-negativo': getTotales(getPadre(rowNode)).diferencia < 0}">
+                                                    {{ getTotales(getPadre(rowNode)).diferencia | currency:'USD':'symbol':'1.2-2' }}
+                                                </td>
+                                                <td></td>
                                             </tr>
                                         </ng-template>
 
@@ -216,7 +252,7 @@
                                                 <td class="acciones">
 
                                                     <button *ngIf="rowNode?.level == 0" class="btn-add"
-                                                        pTooltip="Agregar hijo" tooltipPosition="top"
+                                                        pTooltip="Agregar detalle" tooltipPosition="top"
                                                         alt="agregar detalle" (click)="agregarHijoVA(rowNode)">
                                                         <i class="fas fa-plus"></i>
 
@@ -245,223 +281,260 @@
             </div>
         </div>
     </section>
-    <div class="modal fade" id="beneficioModal">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" style="font-size: 15px;font-weight: bold;">{{ isEditingBeneficio ?
-                        'Actualizar beneficio' : 'Agregar beneficio' }}-<span
-                            style="font-size: 15px;font-weight: normal;">{{beneficioSelect?.data?.nombreBeneficio}}</span>
-                    </h4>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span>&times;</span>
-                    </button>
+    <!-- Modal: detalle de beneficio -->
+    <div class="modal fade" id="beneficioModal" tabindex="-1" role="dialog"
+        aria-labelledby="tituloBeneficioModal" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content modal-seguimiento">
+                <div class="modal-header modal-seguimiento-header">
+                    <div class="modal-titulo-grupo">
+                        <div class="modal-icono"><i class="fas fa-clipboard-check"></i></div>
+                        <div>
+                            <div class="modal-kicker">Seguimiento del acuerdo</div>
+                            <h4 class="modal-title" id="tituloBeneficioModal">
+                                {{ isEditingBeneficio ? 'Actualizar detalle de beneficio' : 'Registrar detalle de beneficio' }}
+                            </h4>
+                        </div>
+                    </div>
+                    <button type="button" class="modal-cerrar" aria-label="Cerrar"
+                        (click)="cerrarModalBeneficio()"><i class="fas fa-times"></i></button>
                 </div>
-                <form [formGroup]="beneficioForm" (ngSubmit)="false">
-                    <div class="modal-body">
-                        <div class="card-body">
-
-                            <div class="row">
-
-                                <!-- 🔵 COLUMNA IZQUIERDA -->
-                                <div class="col-md-6">
-
-                                    <!-- Nombre -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Nombre del beneficio</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-tag text-info"></i>
-                                            </span>
-                                            <input type="text" class="form-control" placeholder="Nombre del Beneficio"
-                                                formControlName="nombreBeneficio"
-                                                [ngClass]="{'is-invalid': beneficioForm.get('nombreBeneficio')?.invalid && beneficioForm.get('nombreBeneficio')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                    <!-- Cantidad -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Cantidad</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-sort-numeric-up text-info"></i>
-                                            </span>
-                                            <input type="number" class="form-control" placeholder="Cantidad"
-                                                formControlName="cantidadBeneficio"
-                                                [ngClass]="{'is-invalid': beneficioForm.get('cantidadBeneficio')?.invalid && beneficioForm.get('cantidadBeneficio')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                    <!-- Valor -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Valor</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-dollar-sign text-info"></i>
-                                            </span>
-                                            <input type="number" class="form-control" placeholder="Valor"
-                                                formControlName="valorBeneficio"
-                                                [ngClass]="{'is-invalid': beneficioForm.get('valorBeneficio')?.invalid && beneficioForm.get('valorBeneficio')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                    <!-- Fecha Entrega -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Fecha Entrega</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-calendar-alt text-info"></i>
-                                            </span>
-                                            <input type="date" class="form-control" formControlName="fechaCumplimiento"
-                                                [ngClass]="{'is-invalid': beneficioForm.get('fechaCumplimiento')?.invalid && beneficioForm.get('fechaCumplimiento')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                </div>
-
-                                <!-- 🟢 COLUMNA DERECHA -->
-                                <div class="col-md-6">
-
-                                    <!-- Detalle -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Detalle del Beneficio</label>
-
-                                        <textarea class="form-control no-resize" rows="9" style="resize: none;"
-                                            placeholder="Detalle del Beneficio" formControlName="detalleBeneficio"
-                                            [ngClass]="{'is-invalid': beneficioForm.get('detalleBeneficio')?.invalid && beneficioForm.get('detalleBeneficio')?.touched}">
-    </textarea>
-
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                </div>
-
+                <form [formGroup]="beneficioForm" (ngSubmit)="guardarBeneficio()" novalidate>
+                    <div class="modal-body modal-seguimiento-body">
+                        <div class="contexto-principal mb-2">
+                            <div class="contexto-titulo">BENEFICIO PRINCIPAL</div>
+                            <strong>{{ beneficioSelect?.data?.nombreBeneficio }}</strong>
+                            <div class="contexto-detalle" *ngIf="beneficioSelect?.data?.detalleBeneficio"
+                                [title]="beneficioSelect?.data?.detalleBeneficio">
+                                {{ beneficioSelect?.data?.detalleBeneficio }}
                             </div>
-
                         </div>
 
-                        <!-- FOOTER -->
-                        <div class="modal-footer text-end">
-                            <button type="button" class="btn btn-success" (click)="guardarBeneficio()">
-                                <i class="fas fa-save me-2"></i>
-                                {{ isEditingBeneficio ? 'Actualizar' : 'Guardar' }}
-                            </button>
+                        <div class="row mini-finanzas mb-2">
+                            <div class="col-sm-4 mb-2 mb-sm-0">
+                                <div class="mini-finanza">
+                                    <span>Valor ofrecido</span>
+                                    <strong>{{ getTotales(beneficioSelect).ofrecido | currency:'USD':'symbol':'1.2-2' }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 mb-2 mb-sm-0">
+                                <div class="mini-finanza">
+                                    <span>Gasto actual</span>
+                                    <strong>{{ getTotales(beneficioSelect).valor | currency:'USD':'symbol':'1.2-2' }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="mini-finanza mini-finanza-saldo"
+                                    [ngClass]="{'mini-finanza-negativo': saldoProyectadoBeneficio < 0}">
+                                    <span>Saldo proyectado</span>
+                                    <strong>{{ saldoProyectadoBeneficio | currency:'USD':'symbol':'1.2-2' }}</strong>
+                                </div>
+                            </div>
                         </div>
+
+                        <div class="form-section-title">
+                            <span><i class="fas fa-pen mr-2"></i>Información del detalle</span>
+                            <small><span class="obligatorio">*</span> Campos obligatorios</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="campo-formulario">
+                                    <label for="beneficioNombre">Nombre del beneficio <span class="obligatorio">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-tag"></i></span>
+                                        <input id="beneficioNombre" type="text" class="form-control"
+                                            formControlName="nombreBeneficio" placeholder="Ej. Capacitación realizada"
+                                            [class.is-invalid]="mostrarErrorBeneficio('nombreBeneficio')">
+                                    </div>
+                                    <small class="field-error" role="alert" *ngIf="mostrarErrorBeneficio('nombreBeneficio')">
+                                        El nombre del beneficio es obligatorio.
+                                    </small>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="campo-formulario">
+                                            <label for="beneficioCantidad">Cantidad <span class="obligatorio">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-sort-numeric-up"></i></span>
+                                                <input id="beneficioCantidad" type="number" min="1" step="1"
+                                                    class="form-control" formControlName="cantidadBeneficio"
+                                                    placeholder="0" [class.is-invalid]="mostrarErrorBeneficio('cantidadBeneficio')">
+                                            </div>
+                                            <small class="field-error" role="alert" *ngIf="mostrarErrorBeneficio('cantidadBeneficio')">
+                                                {{ beneficioForm.get('cantidadBeneficio')?.hasError('min') ? 'La cantidad debe ser mayor que cero.' : 'La cantidad es obligatoria.' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="campo-formulario">
+                                            <label for="beneficioValor">Valor (USD) <span class="obligatorio">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                                                <input id="beneficioValor" type="number" min="0" step="0.01"
+                                                    class="form-control" formControlName="valorBeneficio"
+                                                    placeholder="0.00" [class.is-invalid]="mostrarErrorBeneficio('valorBeneficio')">
+                                            </div>
+                                            <small class="field-error" role="alert" *ngIf="mostrarErrorBeneficio('valorBeneficio')">
+                                                {{ beneficioForm.get('valorBeneficio')?.hasError('min') ? 'El valor no puede ser negativo.' : 'El valor es obligatorio.' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="campo-formulario">
+                                    <label for="beneficioFecha">Fecha máxima de cumplimiento <span class="obligatorio">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                        <input id="beneficioFecha" type="date" class="form-control"
+                                            formControlName="fechaCumplimiento"
+                                            [class.is-invalid]="mostrarErrorBeneficio('fechaCumplimiento')">
+                                    </div>
+                                    <small class="field-error" role="alert" *ngIf="mostrarErrorBeneficio('fechaCumplimiento')">
+                                        La fecha máxima de cumplimiento es obligatoria.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="campo-formulario">
+                                    <label for="beneficioDetalle">Detalle del beneficio <span class="obligatorio">*</span></label>
+                                    <textarea id="beneficioDetalle" class="form-control texto-detalle" rows="5"
+                                        formControlName="detalleBeneficio"
+                                        placeholder="Describe el beneficio entregado o la actividad realizada..."
+                                        [class.is-invalid]="mostrarErrorBeneficio('detalleBeneficio')"></textarea>
+                                    <small class="field-error" role="alert" *ngIf="mostrarErrorBeneficio('detalleBeneficio')">
+                                        El detalle del beneficio es obligatorio.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alerta-presupuesto" *ngIf="saldoProyectadoBeneficio < 0">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            El valor ingresado supera el saldo disponible. Al guardar se solicitará confirmación.
+                        </div>
+                    </div>
+                    <div class="modal-footer modal-seguimiento-footer">
+                        <button type="button" class="btn btn-light btn-cancelar"
+                            (click)="cerrarModalBeneficio()" [disabled]="guardandoBeneficio">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-guardar" [disabled]="guardandoBeneficio">
+                            <i class="fas" [ngClass]="guardandoBeneficio ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+                            {{ guardandoBeneficio ? 'Guardando...' : (isEditingBeneficio ? 'Actualizar' : 'Guardar detalle') }}
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-    <div class="modal fade" id="valorAgregadoModal">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" style="font-size: 15px;font-weight: bold;">{{ isEditingValorAgregado ?
-                        'Actualizar Valor Agregado' : 'Agregar Valor Agregado' }}-<span
-                            style="font-size: 15px;font-weight: normal;">{{valorAgregadoSelect?.data?.nombreValor}}</span>
-                    </h4>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span>&times;</span>
-                    </button>
+
+    <!-- Modal: detalle de valor agregado; mantiene valor monetario opcional -->
+    <div class="modal fade" id="valorAgregadoModal" tabindex="-1" role="dialog"
+        aria-labelledby="tituloValorAgregadoModal" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content modal-seguimiento">
+                <div class="modal-header modal-seguimiento-header">
+                    <div class="modal-titulo-grupo">
+                        <div class="modal-icono"><i class="fas fa-gift"></i></div>
+                        <div>
+                            <div class="modal-kicker">Seguimiento del acuerdo</div>
+                            <h4 class="modal-title" id="tituloValorAgregadoModal">
+                                {{ isEditingValorAgregado ? 'Actualizar detalle de valor agregado' : 'Registrar detalle de valor agregado' }}
+                            </h4>
+                        </div>
+                    </div>
+                    <button type="button" class="modal-cerrar" aria-label="Cerrar"
+                        (click)="cerrarModalValorAgregado()"><i class="fas fa-times"></i></button>
                 </div>
-                <form [formGroup]="valorAgregadoForm" (ngSubmit)="false">
-                    <div class="modal-body">
-                        <div class="card-body">
-
-                            <div class="row">
-
-                                <!-- 🔵 COLUMNA IZQUIERDA -->
-                                <div class="col-md-6">
-
-                                    <!-- Nombre -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Nombre del Valor Agregado</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-tag text-info"></i>
-                                            </span>
-                                            <input type="text" class="form-control"
-                                                placeholder="Nombre del Valor Agregado" formControlName="nombreValor"
-                                                [ngClass]="{'is-invalid': valorAgregadoForm.get('nombreValor')?.invalid && valorAgregadoForm.get('nombreValor')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                    <!-- Cantidad -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Cantidad</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-sort-numeric-up text-info"></i>
-                                            </span>
-                                            <input type="number" class="form-control" placeholder="Cantidad"
-                                                formControlName="cantidadValor"
-                                                [ngClass]="{'is-invalid': valorAgregadoForm.get('cantidadValor')?.invalid && valorAgregadoForm.get('cantidadValor')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                    <!-- Valor -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Valor</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-dollar-sign text-info"></i>
-                                            </span>
-                                            <input type="number" class="form-control" placeholder="Valor"
-                                                formControlName="valor"
-                                                [ngClass]="{'is-invalid': valorAgregadoForm.get('valor')?.invalid && valorAgregadoForm.get('valor')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                    <!-- Fecha Entrega -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Fecha Entrega</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-light">
-                                                <i class="fas fa-calendar-alt text-info"></i>
-                                            </span>
-                                            <input type="date" class="form-control" formControlName="fechaCumplimiento"
-                                                [ngClass]="{'is-invalid': valorAgregadoForm.get('fechaCumplimiento')?.invalid && valorAgregadoForm.get('fechaCumplimiento')?.touched}">
-                                        </div>
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                </div>
-
-                                <!-- 🟢 COLUMNA DERECHA -->
-                                <div class="col-md-6">
-
-                                    <!-- Detalle -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Detalle del Valor Agregado</label>
-
-                                        <textarea class="form-control no-resize" rows="9" style="resize: none;"
-                                            placeholder="Detalle del Valor Agregado" formControlName="detalleValor"
-                                            [ngClass]="{'is-invalid': valorAgregadoForm.get('detalleValor')?.invalid && valorAgregadoForm.get('detalleValor')?.touched}">
-    </textarea>
-
-                                        <div class="invalid-feedback">Campo obligatorio</div>
-                                    </div>
-
-                                </div>
-
+                <form [formGroup]="valorAgregadoForm" (ngSubmit)="guardarValorAgregado()" novalidate>
+                    <div class="modal-body modal-seguimiento-body">
+                        <div class="contexto-principal mb-2">
+                            <div class="contexto-titulo">VALOR AGREGADO PRINCIPAL</div>
+                            <strong>{{ valorAgregadoSelect?.data?.nombreValor }}</strong>
+                            <div class="contexto-detalle" *ngIf="valorAgregadoSelect?.data?.detalleValor"
+                                [title]="valorAgregadoSelect?.data?.detalleValor">
+                                {{ valorAgregadoSelect?.data?.detalleValor }}
                             </div>
-
                         </div>
-
-                        <!-- FOOTER -->
-                        <div class="modal-footer text-end">
-                            <button type="button" class="btn btn-success" (click)="guardarValorAgregado()">
-                                <i class="fas fa-save me-2"></i>
-                                {{ isEditingValorAgregado ? 'Actualizar' : 'Guardar' }}
-                            </button>
+                        <div class="form-section-title">
+                            <span><i class="fas fa-pen mr-2"></i>Información del detalle</span>
+                            <small><span class="obligatorio">*</span> Campos obligatorios</small>
                         </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="campo-formulario">
+                                    <label for="valorNombre">Nombre del valor agregado <span class="obligatorio">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-tag"></i></span>
+                                        <input id="valorNombre" type="text" class="form-control"
+                                            formControlName="nombreValor" placeholder="Ej. Jornada de atención"
+                                            [class.is-invalid]="mostrarErrorValorAgregado('nombreValor')">
+                                    </div>
+                                    <small class="field-error" role="alert" *ngIf="mostrarErrorValorAgregado('nombreValor')">
+                                        El nombre del valor agregado es obligatorio.
+                                    </small>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="campo-formulario">
+                                            <label for="valorCantidad">Cantidad <span class="obligatorio">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-sort-numeric-up"></i></span>
+                                                <input id="valorCantidad" type="number" min="1" step="1"
+                                                    class="form-control" formControlName="cantidadValor"
+                                                    placeholder="0" [class.is-invalid]="mostrarErrorValorAgregado('cantidadValor')">
+                                            </div>
+                                            <small class="field-error" role="alert" *ngIf="mostrarErrorValorAgregado('cantidadValor')">
+                                                {{ valorAgregadoForm.get('cantidadValor')?.hasError('min') ? 'La cantidad debe ser mayor que cero.' : 'La cantidad es obligatoria.' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="campo-formulario">
+                                            <label for="valorImporte">Valor (USD) <small class="texto-opcional">Opcional</small></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                                                <input id="valorImporte" type="number" min="0" step="0.01"
+                                                    class="form-control" formControlName="valor"
+                                                    placeholder="0.00" [class.is-invalid]="mostrarErrorValorAgregado('valor')">
+                                            </div>
+                                            <small class="field-error" role="alert" *ngIf="mostrarErrorValorAgregado('valor')">
+                                                El valor no puede ser negativo.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="campo-formulario">
+                                    <label for="valorFecha">Fecha máxima de cumplimiento <span class="obligatorio">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                        <input id="valorFecha" type="date" class="form-control"
+                                            formControlName="fechaCumplimiento"
+                                            [class.is-invalid]="mostrarErrorValorAgregado('fechaCumplimiento')">
+                                    </div>
+                                    <small class="field-error" role="alert" *ngIf="mostrarErrorValorAgregado('fechaCumplimiento')">
+                                        La fecha máxima de cumplimiento es obligatoria.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="campo-formulario">
+                                    <label for="valorDetalle">Detalle del valor agregado <span class="obligatorio">*</span></label>
+                                    <textarea id="valorDetalle" class="form-control texto-detalle" rows="5"
+                                        formControlName="detalleValor"
+                                        placeholder="Describe la entrega, actividad o compromiso realizado..."
+                                        [class.is-invalid]="mostrarErrorValorAgregado('detalleValor')"></textarea>
+                                    <small class="field-error" role="alert" *ngIf="mostrarErrorValorAgregado('detalleValor')">
+                                        El detalle del valor agregado es obligatorio.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer modal-seguimiento-footer">
+                        <button type="button" class="btn btn-light btn-cancelar"
+                            (click)="cerrarModalValorAgregado()" [disabled]="guardandoValorAgregado">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-guardar" [disabled]="guardandoValorAgregado">
+                            <i class="fas" [ngClass]="guardandoValorAgregado ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+                            {{ guardandoValorAgregado ? 'Guardando...' : (isEditingValorAgregado ? 'Actualizar' : 'Guardar detalle') }}
+                        </button>
                     </div>
                 </form>
             </div>

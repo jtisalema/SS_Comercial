@@ -231,3 +231,507 @@
   display: flex;
   align-items: center;
 }
+/* =============================================================
+   Resumen financiero: padre = valor ofrecido, hijos = gasto real
+   ============================================================= */
+.resumen-general {
+  margin-left: -5px;
+  margin-right: -5px;
+}
+
+.resumen-general > [class*="col-"] {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.resumen-indicador {
+  min-height: 58px;
+  padding: 7px 10px;
+  border: 1px solid #e4eaf2;
+  border-radius: 9px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.resumen-etiqueta {
+  color: #637083;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.resumen-indicador strong {
+  color: #1c344f;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-indicador small {
+  font-size: 11px;
+  color: #82909d;
+}
+
+.resumen-saldo {
+  background: #f1f8f5;
+  border-color: #d7eade;
+}
+
+.resumen-saldo strong,
+.valor-diferencia {
+  color: #19754e;
+}
+
+.resumen-saldo-negativo {
+  background: #fff5f4;
+  border-color: #f2d7d5;
+}
+
+.resumen-saldo-negativo strong,
+.valor-diferencia.saldo-negativo {
+  color: #c0392b;
+}
+
+.fila-diferencia {
+  background: #f5f8fb;
+  border-bottom: 2px solid #e0e7ef;
+}
+
+.fila-diferencia td {
+  padding-top: 7px;
+  padding-bottom: 9px;
+  font-size: 12px;
+}
+
+.label-diferencia {
+  color: #546579;
+  font-weight: 500;
+}
+
+.valor-diferencia {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================
+   Modales de registro
+   ========================== */
+.modal-seguimiento {
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 15px 50px rgba(20, 44, 76, .14);
+}
+
+.modal-seguimiento-header {
+  background: #f7faff;
+  border-bottom: 1px solid #e3eaf4;
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.modal-icono {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #e6efff;
+  color: #2362bb;
+  font-size: 15px;
+}
+
+.modal-kicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #7b8ca2;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.modal-seguimiento .modal-title {
+  margin: 0;
+  color: #273f5a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.modal-cerrar {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #738297;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  border-radius: 7px;
+}
+
+.modal-cerrar:hover {
+  color: #24364a;
+  background: #e7edf6;
+}
+
+.modal-seguimiento-body {
+  padding: 12px 15px 8px;
+}
+
+.contexto-principal {
+  padding: 7px 10px;
+  border-left: 3px solid #3c82d0;
+  border-radius: 0 8px 8px 0;
+  background: #f5f8fd;
+}
+
+.contexto-titulo {
+  font-size: 10px;
+  font-weight: 700;
+  color: #7688a0;
+  letter-spacing: .04em;
+  margin-bottom: 3px;
+}
+
+.contexto-principal strong {
+  display: block;
+  font-size: 12px;
+  color: #233f60;
+  font-weight: 650;
+}
+
+.contexto-detalle {
+  margin-top: 2px;
+  color: #738095;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.mini-finanzas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.mini-finanzas > [class*="col-"] {
+  flex: none;
+  width: auto;
+  max-width: none;
+  margin-bottom: 0 !important;
+  padding: 0;
+}
+
+.mini-finanza {
+  padding: 6px 9px;
+  border: 1px solid #e5eaf1;
+  background: #fff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 47px;
+}
+
+.mini-finanza span {
+  color: #66778a;
+  font-size: 10px;
+}
+
+.mini-finanza strong {
+  color: #253f5b;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mini-finanza-saldo {
+  background: #eff9f4;
+  border-color: #d7e9de;
+}
+
+.mini-finanza-saldo strong {
+  color: #19754e;
+}
+
+.mini-finanza-negativo {
+  background: #fff4f3;
+  border-color: #f0d9d6;
+}
+
+.mini-finanza-negativo strong {
+  color: #c0392b;
+}
+
+.form-section-title {
+  border-bottom: 1px solid #e8edf4;
+  padding: 4px 0 7px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.form-section-title > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #324b68;
+}
+
+.form-section-title > small {
+  color: #8693a2;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.obligatorio {
+  color: #c62828;
+  font-weight: 700;
+}
+
+.campo-formulario {
+  margin-bottom: 11px;
+}
+
+.campo-formulario label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #394f69;
+}
+
+.campo-formulario .form-control,
+.campo-formulario .input-group-text {
+  font-size: 12px;
+  min-height: 33px;
+  border-color: #dce4ee;
+}
+
+.campo-formulario .input-group-text {
+  background: #f4f7fb;
+  color: #6380a5;
+  min-width: 34px;
+  justify-content: center;
+}
+
+.campo-formulario .form-control:focus {
+  border-color: #82aadd;
+  box-shadow: 0 0 0 2px rgba(54, 121, 207, .12);
+}
+
+.campo-formulario .form-control.is-invalid {
+  border-color: #dc5454;
+}
+
+.campo-formulario .texto-detalle {
+  min-height: 118px;
+  max-height: 220px;
+  resize: vertical;
+  line-height: 1.5;
+  padding: 8px;
+}
+
+.field-error {
+  display: block;
+  font-size: 10px;
+  color: #bd3333;
+  margin-top: 3px;
+  line-height: 1.3;
+}
+
+.texto-opcional {
+  font-size: 10px;
+  font-weight: 400;
+  color: #8a96a6;
+}
+
+.alerta-presupuesto {
+  color: #9b641b;
+  background: #fff7e8;
+  border: 1px solid #f5e4c4;
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 11px;
+  margin: 0 0 7px;
+}
+
+.modal-seguimiento-footer {
+  padding: 9px 15px;
+  border-top: 1px solid #e7ecf3;
+  background: #f9fbfd;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-seguimiento-footer .btn {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 6px;
+  min-width: 90px;
+}
+
+.btn-cancelar {
+  background: #fff;
+  border: 1px solid #d7e1ec;
+  color: #5a6b7f;
+}
+
+.btn-guardar {
+  background: #246cba;
+  border-color: #246cba;
+}
+
+.btn-guardar i {
+  margin-right: 7px;
+}
+
+@media (max-width: 575.98px) {
+  .modal-seguimiento-header,
+  .modal-seguimiento-body,
+  .modal-seguimiento-footer {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .modal-seguimiento .modal-title {
+    font-size: 15px;
+  }
+
+  .resumen-indicador {
+    min-height: 70px;
+  }
+}
+
+/* ================================================================
+   VISTA COMPACTA: el scroll ocurre SOLO en el cuerpo del formulario.
+   El encabezado y los botones quedan visibles con textos/avisos largos.
+   Se aplica a ambos modales sin alterar los servicios ni los formularios.
+   ================================================================ */
+#beneficioModal .modal-content.modal-seguimiento,
+#valorAgregadoModal .modal-content.modal-seguimiento {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px); /* Respaldo para navegadores sin dvh */
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+
+.modal-seguimiento > .modal-seguimiento-header {
+  flex: 0 0 auto;
+}
+
+.modal-seguimiento > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0; /* Esencial para habilitar el scroll interno con flexbox */
+  overflow: hidden;
+}
+
+.modal-seguimiento > form > .modal-seguimiento-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.modal-seguimiento > form > .modal-seguimiento-footer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  box-shadow: 0 -3px 10px rgba(30, 56, 81, .045);
+}
+
+.modal-titulo-grupo > div:last-child {
+  min-width: 0;
+}
+
+.modal-seguimiento .modal-title,
+.contexto-principal strong {
+  overflow-wrap: anywhere;
+}
+
+.contexto-detalle {
+  max-height: 3.8em;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.modal-seguimiento .campo-formulario input,
+.modal-seguimiento .campo-formulario textarea {
+  min-width: 0;
+}
+
+.resumen-indicador {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .mini-finanzas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mini-finanzas > [class*="col-"]:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .modal-seguimiento-header,
+  .modal-seguimiento-body,
+  .modal-seguimiento-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .modal-seguimiento .modal-title {
+    font-size: 13px;
+  }
+
+  .resumen-indicador {
+    min-height: 55px;
+  }
+
+  .modal-seguimiento-footer .btn {
+    min-width: 0;
+  }
+}
+
+@media (max-height: 600px) {
+  #beneficioModal .modal-content.modal-seguimiento,
+  #valorAgregadoModal .modal-content.modal-seguimiento {
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+
+  .modal-seguimiento-header {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .modal-seguimiento-footer {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}

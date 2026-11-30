@@ -26,6 +26,8 @@ import { TreeTableModule } from 'primeng/treetable';
 import { FianzasComponent } from './fianzas/fianzas.component';
 import { InputTextModule } from "primeng/inputtext";
 import { PygseguimientoComponent } from './pygseguimiento/pygseguimiento.component';
+import { SeguimientobeneficiosComponent } from './seguimientobeneficios/seguimientobeneficios.component';
+import { ListacontactosnavidadComponent } from './listacontactosnavidad/listacontactosnavidad.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -45,7 +47,9 @@ import { PygseguimientoComponent } from './pygseguimiento/pygseguimiento.compone
     ReqasegSeguimientoComponent,
     AcuerdosegbeneficioComponent,
     FianzasComponent,
-    PygseguimientoComponent
+    PygseguimientoComponent,
+    SeguimientobeneficiosComponent,
+    ListacontactosnavidadComponent
   ],
   imports: [
     CommonModule,

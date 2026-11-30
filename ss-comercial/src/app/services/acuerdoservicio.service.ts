@@ -18,7 +18,15 @@ export class AcuerdoservicioService {
     const URL_API = environment.apiUrl + "getSLASRamo/" + idRamo;
     return this.httpClient.get(URL_API).pipe(catchError(this.handleError));
   }
-  
+    public eliminarAcuerdoServicio(idAcuerdo:any) {
+    const URL_API = environment.apiUrl + "eliminarAcuerdoServicio/" + idAcuerdo;
+    return this.httpClient.get(URL_API).pipe(catchError(this.handleError));
+  }
+  public obtenerResumenBeneficios() {
+  const URL_API = environment.apiUrl + "obtenerListadoBeneficiosOfrecidos";
+  return this.httpClient.get(URL_API).pipe(catchError(this.handleError));
+}
+
   public completarAcuerdoServicio(infoIngreso: FormData) {
     const URL_API = environment.apiUrl + "completarAcuerdoServicio";
     return this.httpClient.post(URL_API, infoIngreso).pipe(catchError(this.handleError));

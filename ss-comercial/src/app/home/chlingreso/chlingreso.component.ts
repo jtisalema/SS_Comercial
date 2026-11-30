@@ -442,67 +442,88 @@ export class ChlingresoComponent {
         );
       }
 
-    } else if (value == 1) {
-      this.ingresoForm.patchValue({
-        identificacionPagador: ""
-      });
+    } else 
+if (value == 1) {
+  // Pagador diferente de Seguros Suárez
+  this.ingresoForm.patchValue({
+    identificacionPagador: ""
+  });
 
-      const existePYG = this.lstRequisitos.some((x: any) =>
-        x.nombre.includes('PYG')
-      );
+  const existePYG = this.lstRequisitos.some((x: any) =>
+    x.nombre.includes('PYG')
+  );
 
-      if (existePYG) {
-        this.lstRequisitos = this.lstRequisitos.filter((x: any) =>
-          !x.nombre.includes('PYG')
-        );
-      }
+  if (existePYG) {
+    this.lstRequisitos = this.lstRequisitos.filter((x: any) =>
+      !x.nombre.includes('PYG')
+    );
+  }
 
-    } else {
-      ///si el pagador es Seguros Suarez
-      this.ingresoForm.patchValue({
-        identificacionPagador: "1891753191001"
-      });
+  // Eliminar el contacto sugerido de Seguros Suárez
+  this.lstContactos = this.lstContactos.filter(
+    (contacto: any) => contacto.identificacion !== '1804153375'
+  );
 
-      const existePYG = this.lstRequisitos.some((x: any) =>
-        x.nombre.includes('PYG')
-      );
+  // Habilitar nuevamente el campo de identificación
+  this.ingresoForm.get('identificacionPagador')?.enable();
 
-      if (!existePYG) {
-        this.lstRequisitos.push({ id: 999, nombre: 'PYG', idsubarea: this.ingresoForm.value?.subArea });
-      } else {
-        const itemPYG = this.lstRequisitos.find((x: any) =>
-          x.nombre.includes('PYG')
-        );
-        itemPYG['nombre'] = 'PYG';
-      }
+} else {
+  // Pagador Seguros Suárez
+  this.ingresoForm.patchValue({
+    identificacionPagador: "1891753191001"
+  });
 
-      this.ingresoForm.get('identificacionPagador')?.disable();
-      ////
-      let contactoSugerido = {
-        identificacion: '1804153375',
-        cargo: 'ADMINISTRATIVO',
-        nombre: 'SEGUSUAREZ AGENCIA ASESORA DE SEGUROS',
-        email: 'caguilar@segurossuarez.com',
-        //
-        celular: '',
-        fechaNacimiento: '1991-10-17',
-        telefonoTrabajo: '2421800',
-        telefonoConvencional: '',
-        regalo: 0,
-        usuarioWeb: 1,
-        advertencia: 1
-      }
-      // Validar que no exista la misma identificación
-      const existeContacto = this.lstContactos.some(
-        (contacto: any) => contacto.identificacion === contactoSugerido.identificacion
-      );
+  const existePYG = this.lstRequisitos.some((x: any) =>
+    x.nombre.includes('PYG')
+  );
 
-      // Agregar solo si no existe
-      if (!existeContacto) {
-        this.lstContactos.push(contactoSugerido);
-      }
-      ////
+  if (!existePYG) {
+    this.lstRequisitos.push({
+      id: 999,
+      nombre: 'PYG',
+      idsubarea: this.ingresoForm.value?.subArea
+    });
+  } else {
+    const itemPYG = this.lstRequisitos.find((x: any) =>
+      x.nombre.includes('PYG')
+    );
+
+    if (itemPYG) {
+      itemPYG.nombre = 'PYG';
     }
+  }
+
+  this.ingresoForm.get('identificacionPagador')?.disable();
+
+  const contactoSugerido = {
+    identificacion: '1804153375',
+    cargo: 'ADMINISTRATIVO',
+    nombre: 'SEGUSUAREZ AGENCIA ASESORA DE SEGUROS',
+    email: 'caguilar@segurossuarez.com',
+    celular: '',
+    fechaNacimiento: '1991-10-17',
+    telefonoTrabajo: '2421800',
+    telefonoConvencional: '',
+    regalo: 0,
+    usuarioWeb: 1,
+    advertencia: 1
+  };
+
+  const existeContacto = this.lstContactos.some(
+    (contacto: any) =>
+      contacto.identificacion === contactoSugerido.identificacion
+  );
+
+  const ramos = this.ingresoForm.get('ramo')?.value;
+
+  if (
+    !existeContacto &&
+    (ramos?.includes(66) || ramos?.includes(75))
+  ) {
+    this.lstContactos.push(contactoSugerido);
+  }
+}
+
   }
   obtenerInformacionCombos() {
     this.checklistService.obtenerSucursales().subscribe((res: any) => {

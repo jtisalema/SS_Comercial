@@ -1,0 +1,1064 @@
+
+<div
+  class="content-wrapper"
+  style="background-image: url('assets/images/fondos/plataforma_fondo2.png');background-repeat: no-repeat;height: 100%;background-size: cover;">
+
+  <section class="content pt-3 pb-3">
+
+    <div class="container-fluid">
+
+      <div class="card card-primary card-outline navidad-card">
+
+        <!-- ================================= -->
+        <!-- ENCABEZADO PRINCIPAL -->
+        <!-- ================================= -->
+
+        <div class="card-header encabezado-principal">
+
+          <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+            <h3 class="card-title mb-2">
+
+              <i class="fas fa-gift text-primary mr-2"></i>
+
+              Lista de contactos - Navidad
+
+            </h3>
+
+            <div class="d-flex flex-wrap mb-2">
+
+              <!-- ACTUALIZAR -->
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm mr-2 mb-1"
+                [disabled]="cargando"
+                (click)="cargarContactos()">
+
+                <i
+                  class="fas fa-sync-alt mr-1"
+                  [class.fa-spin]="cargando">
+                </i>
+
+                Actualizar
+
+              </button>
+
+              <!-- EXPORTAR -->
+              <button
+                type="button"
+                class="btn btn-success btn-sm mr-2 mb-1"
+                [disabled]="cargando || exportando || lstContactosFiltrados.length === 0"
+                (click)="exportarContactos()">
+
+                <i
+                  class="fas mr-1"
+                  [class.fa-file-excel]="!exportando"
+                  [class.fa-spinner]="exportando"
+                  [class.fa-spin]="exportando">
+                </i>
+
+                {{ exportando ? 'Exportando...' : 'Exportar Excel' }}
+
+              </button>
+
+              <!-- NUEVO CONTACTO -->
+              <button
+                type="button"
+                class="btn btn-primary btn-sm mb-1"
+                (click)="nuevoContacto()">
+
+                <i class="fas fa-plus mr-1"></i>
+
+                Nuevo contacto
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ================================= -->
+        <!-- CONTENIDO -->
+        <!-- ================================= -->
+
+        <div class="card-body">
+
+          <div
+            *ngIf="mensajeError"
+            class="alert alert-danger alerta-compacta">
+
+            <i class="fas fa-exclamation-circle mr-2"></i>
+
+            {{ mensajeError }}
+
+          </div>
+
+          <div class="seccion-titulo mb-3">
+
+            <i class="fas fa-address-book mr-2"></i>
+
+            Listado general de contactos
+
+          </div>
+
+          <!-- ================================= -->
+          <!-- FILTROS -->
+          <!-- ================================= -->
+
+          <div class="barra-herramientas mb-2">
+
+            <div class="row align-items-end">
+
+              <!-- BUSCADOR -->
+              <div class="col-lg-6 col-md-6 mb-2">
+
+                <label class="filtro-label">
+
+                  Buscar coincidencias
+
+                </label>
+
+                <div class="input-group input-group-sm">
+
+                  <div class="input-group-prepend">
+
+                    <span class="input-group-text">
+                      <i class="fas fa-search"></i>
+                    </span>
+
+                  </div>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Nombre, identificación, empresa, ciudad, fecha..."
+                    [value]="busqueda"
+                    (input)="cambiarBusqueda($event)">
+
+                  <div
+                    class="input-group-append"
+                    *ngIf="busqueda !== ''">
+
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      title="Limpiar búsqueda"
+                      (click)="limpiarBusqueda()">
+
+                      <i class="fas fa-times"></i>
+
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- FILTRO ACTIVOS -->
+              <div class="col-lg-4 col-md-4 mb-2">
+
+                <div class="filtro-estado">
+
+                  <label class="checkbox-activos">
+
+                    <input
+                      type="checkbox"
+                      [checked]="soloActivos"
+                      (change)="cambiarSoloActivos($event)">
+
+                    <span>
+                      Mostrar solo contactos activos
+                    </span>
+
+                  </label>
+
+                  <small class="texto-ayuda">
+
+                    Desmarque para incluir los inactivos.
+
+                  </small>
+
+                </div>
+
+              </div>
+
+              <!-- PAGINACIÓN -->
+              <div class="col-lg-2 col-md-2 mb-2">
+
+                <label class="filtro-label">
+
+                  Registros por página
+
+                </label>
+
+                <select
+                  class="form-control form-control-sm"
+                  [value]="registrosPorPagina"
+                  (change)="cambiarRegistrosPorPagina($event)">
+
+                  <option [value]="15">15</option>
+                  <option [value]="25">25</option>
+                  <option [value]="50">50</option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- RESULTADOS -->
+          <div class="resultados-info mb-2">
+
+            <i class="fas fa-filter mr-1"></i>
+
+            Registros encontrados:
+
+            <strong>
+              {{ lstContactosFiltrados.length }}
+            </strong>
+
+            de
+
+            <strong>
+              {{ lstContactos.length }}
+            </strong>
+
+            <span class="ml-2">
+
+              | Se exportarán
+
+              <strong>
+                {{ lstContactosFiltrados.length }}
+              </strong>
+
+              registros.
+
+            </span>
+
+          </div>
+
+          <!-- CARGANDO -->
+          <div
+            *ngIf="cargando"
+            class="estado-carga">
+
+            <i class="fas fa-spinner fa-spin mr-2"></i>
+
+            Cargando contactos...
+
+          </div>
+
+          <!-- ================================= -->
+          <!-- TABLA -->
+          <!-- ================================= -->
+
+          <div
+            *ngIf="!cargando"
+            class="contenedor-tabla">
+
+            <table class="table table-sm tabla-contactos mb-0">
+
+              <colgroup>
+                <col style="width: 4%;">
+                <col style="width: 8%;">
+                <col style="width: 16%;">
+                <col style="width: 15%;">
+                <col style="width: 9%;">
+                <col style="width: 17%;">
+                <col style="width: 12%;">
+                <col style="width: 5%;">
+                <col style="width: 8%;">
+                <col style="width: 6%;">
+              </colgroup>
+
+              <thead>
+
+                <tr>
+
+                  <th class="text-center">
+                    #
+                  </th>
+
+                  <th class="text-center">
+                    Acciones
+                  </th>
+
+                  <th class="text-center">
+                    Nombre / Identificación
+                  </th>
+
+                  <th class="text-center">
+                    Empresa / Ciudad
+                  </th>
+
+                  <th class="text-center">
+                    Cargo
+                  </th>
+
+                  <th class="text-center">
+                    Celular / Correo
+                  </th>
+
+                  <th class="text-center">
+                    Fecha de nacimiento
+                  </th>
+
+                  <th class="text-center">
+                    Género
+                  </th>
+
+                  <th class="text-center">
+                    Obsequio
+                  </th>
+
+                  <th class="text-center">
+                    Estado
+                  </th>
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr
+                  *ngFor="let contacto of contactosPagina; let i = index; trackBy: trackByContacto"
+                  [class.fila-inactiva]="contacto.estado === 0">
+
+                  <!-- NÚMERO -->
+                  <td class="text-center">
+
+                    <span class="numero-fila">
+
+                      {{
+                        (paginaActual - 1) *
+                        registrosPorPagina +
+                        i + 1
+                      }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- ACCIONES -->
+                  <td class="text-center">
+
+                    <div class="grupo-acciones">
+
+                      <button
+                        type="button"
+                        class="accion-tabla accion-editar"
+                        title="Editar contacto"
+                        aria-label="Editar contacto"
+                        (click)="editarContacto(contacto)">
+
+                        <i class="fas fa-edit"></i>
+
+                      </button>
+
+                      <button
+                        *ngIf="contacto.estado === 1"
+                        type="button"
+                        class="accion-tabla accion-inactivar"
+                        title="Inactivar contacto"
+                        aria-label="Inactivar contacto"
+                        [disabled]="procesandoEstado"
+                        (click)="cambiarEstadoContacto(contacto)">
+
+                        <i class="fas fa-user-slash"></i>
+
+                      </button>
+
+                      <button
+                        *ngIf="contacto.estado === 0"
+                        type="button"
+                        class="accion-tabla accion-reactivar"
+                        title="Reactivar contacto"
+                        aria-label="Reactivar contacto"
+                        [disabled]="procesandoEstado"
+                        (click)="cambiarEstadoContacto(contacto)">
+
+                        <i class="fas fa-user-check"></i>
+
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                  <!-- NOMBRE -->
+                  <td class="text-center">
+
+                    <div class="nombre-contacto">
+
+                      {{ contacto.nombre || '-' }}
+
+                    </div>
+
+                    <small class="texto-secundario">
+
+                      {{
+                        contacto.identificacion ||
+                        'Sin identificación'
+                      }}
+
+                    </small>
+
+                  </td>
+
+                  <!-- EMPRESA -->
+                  <td class="text-center">
+
+                    <div class="nombre-empresa">
+
+                      {{ contacto.nombreEmpresa || '-' }}
+
+                    </div>
+
+                    <small class="texto-secundario">
+
+                      <i class="fas fa-map-marker-alt mr-1"></i>
+
+                      {{ contacto.ciudad || 'Sin ciudad' }}
+
+                    </small>
+
+                  </td>
+
+                  <!-- CARGO -->
+                  <td class="text-center">
+
+                    <span class="texto-cargo">
+
+                      {{ contacto.cargo || '-' }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- CONTACTO -->
+                  <td class="text-center">
+
+                    <div class="texto-contacto">
+
+                      <i class="fas fa-phone-alt mr-1"></i>
+
+                      {{ contacto.celular || 'Sin celular' }}
+
+                    </div>
+
+                    <small class="texto-correo">
+
+                      <i class="far fa-envelope mr-1"></i>
+
+                      {{ contacto.correo || 'Sin correo' }}
+
+                    </small>
+
+                  </td>
+
+                  <!-- NUEVA FECHA DE NACIMIENTO -->
+                  <td class="text-center">
+
+                    <span
+                      class="fecha-nacimiento"
+                      [class.fecha-pendiente]="!contacto.fechaNacimiento">
+
+                      <i
+                        class="far fa-calendar-alt mr-1"
+                        *ngIf="contacto.fechaNacimiento">
+                      </i>
+
+                      {{
+                        formatearFechaNacimiento(
+                          contacto.fechaNacimiento
+                        )
+                      }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- GÉNERO -->
+                  <td class="text-center">
+
+                    <span class="genero-texto">
+
+                      {{
+                        obtenerTextoGenero(
+                          contacto.genero
+                        )
+                      }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- OBSEQUIO -->
+                  <td class="text-center">
+
+                    <span
+                      class="etiqueta-regalo"
+                      [class.regalo-uno]="contacto.tipoRegalo === 1"
+                      [class.regalo-dos]="contacto.tipoRegalo === 2"
+                      [class.regalo-tres]="contacto.tipoRegalo === 3"
+                      [class.regalo-vip]="contacto.tipoRegalo === 4"
+                      [class.regalo-sin-asignar]="contacto.tipoRegalo === null">
+
+                      <i
+                        *ngIf="contacto.tipoRegalo === 4"
+                        class="fas fa-crown mr-1">
+                      </i>
+
+                      {{
+                        obtenerNombreRegalo(
+                          contacto.tipoRegalo
+                        )
+                      }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- ESTADO -->
+                  <td class="text-center">
+
+                    <span
+                      class="etiqueta-estado"
+                      [class.estado-activo]="contacto.estado === 1"
+                      [class.estado-inactivo]="contacto.estado === 0">
+
+                      {{
+                        contacto.estado === 1
+                          ? 'Activo'
+                          : 'Inactivo'
+                      }}
+
+                    </span>
+
+                  </td>
+
+                </tr>
+
+                <!-- SIN RESULTADOS -->
+                <tr
+                  *ngIf="lstContactosFiltrados.length === 0">
+
+                  <td
+                    colspan="10"
+                    class="text-center text-muted p-4 sin-resultados">
+
+                    <i class="fas fa-search mr-2"></i>
+
+                    No existen contactos que coincidan
+                    con los filtros seleccionados.
+
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <!-- ================================= -->
+          <!-- CONTROLES DE PAGINACIÓN -->
+          <!-- ================================= -->
+
+          <div
+            *ngIf="!cargando && lstContactosFiltrados.length > 0"
+            class="paginacion-contactos">
+
+            <div class="texto-paginacion">
+
+              Mostrando registros
+
+              <strong>
+                {{ registroDesde }}
+              </strong>
+
+              -
+
+              <strong>
+                {{ registroHasta }}
+              </strong>
+
+              de
+
+              <strong>
+                {{ lstContactosFiltrados.length }}
+              </strong>
+
+            </div>
+
+            <div class="botones-paginacion">
+
+              <button
+                type="button"
+                class="btn-pagina"
+                title="Primera página"
+                [disabled]="paginaActual === 1"
+                (click)="cambiarPagina(1)">
+
+                <i class="fas fa-angle-double-left"></i>
+
+              </button>
+
+              <button
+                type="button"
+                class="btn-pagina"
+                title="Página anterior"
+                [disabled]="paginaActual === 1"
+                (click)="cambiarPagina(paginaActual - 1)">
+
+                <i class="fas fa-chevron-left"></i>
+
+              </button>
+
+              <span class="pagina-actual">
+
+                {{ paginaActual }} / {{ totalPaginas }}
+
+              </span>
+
+              <button
+                type="button"
+                class="btn-pagina"
+                title="Página siguiente"
+                [disabled]="paginaActual === totalPaginas"
+                (click)="cambiarPagina(paginaActual + 1)">
+
+                <i class="fas fa-chevron-right"></i>
+
+              </button>
+
+              <button
+                type="button"
+                class="btn-pagina"
+                title="Última página"
+                [disabled]="paginaActual === totalPaginas"
+                (click)="cambiarPagina(totalPaginas)">
+
+                <i class="fas fa-angle-double-right"></i>
+
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="leyenda-contactos mt-3">
+
+            <i class="fas fa-info-circle mr-1"></i>
+
+            Los contactos sin fecha de nacimiento pueden
+            completarla mediante el botón Editar.
+
+            La exportación incluye todos los registros
+            que cumplan los filtros actuales.
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ===================================== -->
+  <!-- MODAL REGISTRAR / EDITAR -->
+  <!-- ===================================== -->
+
+  <div
+    *ngIf="modalAbierto"
+    class="modal-contacto-fondo"
+    (click)="cerrarModal()">
+
+    <div
+      class="modal-contacto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloModalContacto"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-contacto-header">
+
+        <h4 id="tituloModalContacto">
+
+          <i class="fas fa-address-card mr-2"></i>
+
+          {{
+            idEdicion === null
+              ? 'Registrar nuevo contacto'
+              : 'Editar contacto'
+          }}
+
+        </h4>
+
+        <button
+          type="button"
+          class="btn-cerrar-modal"
+          title="Cerrar"
+          aria-label="Cerrar"
+          [disabled]="guardando"
+          (click)="cerrarModal()">
+
+          <i class="fas fa-times"></i>
+
+        </button>
+
+      </div>
+
+      <form
+        [formGroup]="formContacto"
+        (ngSubmit)="guardarContacto()"
+        novalidate>
+
+        <div class="modal-contacto-body">
+
+          <div class="row">
+
+            <!-- NOMBRE -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+
+                Nombre completo
+                <span class="requerido">*</span>
+
+              </label>
+
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="nombre"
+                maxlength="45"
+                placeholder="Nombre del contacto"
+                [class.is-invalid]="campoInvalido('nombre')">
+
+              <small
+                *ngIf="campoInvalido('nombre')"
+                class="text-danger">
+
+                El nombre es obligatorio
+                (máximo 45 caracteres).
+
+              </small>
+
+            </div>
+
+            <!-- IDENTIFICACIÓN -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+                Identificación
+              </label>
+
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="identificacion"
+                maxlength="45"
+                placeholder="Cédula o identificación"
+                [class.is-invalid]="campoInvalido('identificacion')">
+
+              <small
+                *ngIf="campoInvalido('identificacion')"
+                class="text-danger">
+
+                Máximo 45 caracteres.
+
+              </small>
+
+            </div>
+
+            <!-- EMPRESA -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+
+                Empresa
+                <span class="requerido">*</span>
+
+              </label>
+
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="nombreEmpresa"
+                maxlength="45"
+                placeholder="Nombre de la empresa"
+                [class.is-invalid]="campoInvalido('nombreEmpresa')">
+
+              <small
+                *ngIf="campoInvalido('nombreEmpresa')"
+                class="text-danger">
+
+                La empresa es obligatoria
+                (máximo 45 caracteres).
+
+              </small>
+
+            </div>
+
+            <!-- CIUDAD -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+                Ciudad
+              </label>
+
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="ciudad"
+                maxlength="45"
+                placeholder="Ciudad"
+                [class.is-invalid]="campoInvalido('ciudad')">
+
+              <small
+                *ngIf="campoInvalido('ciudad')"
+                class="text-danger">
+
+                Máximo 45 caracteres.
+
+              </small>
+
+            </div>
+
+            <!-- CARGO -->
+            <div class="col-md-12 mb-3">
+
+              <label class="formulario-label">
+                Cargo / Responsable
+              </label>
+
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                formControlName="cargo"
+                maxlength="100"
+                placeholder="Ej.: EG, LM, Gerencia, Consejo de Administración"
+                [class.is-invalid]="campoInvalido('cargo')">
+
+              <small
+                *ngIf="campoInvalido('cargo')"
+                class="text-danger">
+
+                Máximo 100 caracteres.
+
+              </small>
+
+            </div>
+
+            <!-- CELULAR -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+                Celular
+              </label>
+
+              <input
+                type="tel"
+                class="form-control form-control-sm"
+                formControlName="celular"
+                maxlength="45"
+                placeholder="Número celular"
+                [class.is-invalid]="campoInvalido('celular')">
+
+              <small
+                *ngIf="campoInvalido('celular')"
+                class="text-danger">
+
+                Máximo 45 caracteres.
+
+              </small>
+
+            </div>
+
+            <!-- CORREO -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+                Correo electrónico
+              </label>
+
+              <input
+                type="email"
+                class="form-control form-control-sm"
+                formControlName="correo"
+                maxlength="45"
+                placeholder="correo@empresa.com"
+                [class.is-invalid]="campoInvalido('correo')">
+
+              <small
+                *ngIf="campoInvalido('correo')"
+                class="text-danger">
+
+                Ingrese un correo válido
+                (máximo 45 caracteres).
+
+              </small>
+
+            </div>
+
+            <!-- FECHA DE NACIMIENTO -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+
+                Fecha de nacimiento
+
+                <span class="opcional-label">
+                  (Opcional)
+                </span>
+
+              </label>
+
+              <input
+                type="date"
+                class="form-control form-control-sm"
+                formControlName="fechaNacimiento">
+
+              <small class="texto-ayuda-fecha">
+
+                Puede completar este dato al editar.
+
+              </small>
+
+            </div>
+
+            <!-- GÉNERO -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+                Género
+              </label>
+
+              <select
+                class="form-control form-control-sm"
+                formControlName="genero">
+
+                <option value="">
+                  Seleccionar...
+                </option>
+
+                <option value="M">
+                  Masculino
+                </option>
+
+                <option value="F">
+                  Femenino
+                </option>
+
+              </select>
+
+            </div>
+
+            <!-- OBSEQUIO -->
+            <div class="col-md-6 mb-3">
+
+              <label class="formulario-label">
+                Tipo de obsequio
+              </label>
+
+              <select
+                class="form-control form-control-sm"
+                formControlName="tipoRegalo">
+
+                <option value="">
+                  Sin asignar
+                </option>
+
+                <option value="1">
+                  Obsequio I
+                </option>
+
+                <option value="2">
+                  Obsequio II
+                </option>
+
+                <option value="3">
+                  Obsequio III
+                </option>
+
+                <option value="4">
+                  VIP
+                </option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <div class="nota-formulario">
+
+            <i class="fas fa-info-circle mr-1"></i>
+
+            Los campos marcados con
+            <span class="requerido">*</span>
+            son obligatorios.
+
+            La fecha de nacimiento puede quedar
+            vacía y registrarse posteriormente.
+
+          </div>
+
+        </div>
+
+        <!-- PIE DEL MODAL -->
+        <div class="modal-contacto-footer">
+
+          <button
+            type="button"
+            class="btn btn-light btn-sm"
+            [disabled]="guardando"
+            (click)="cerrarModal()">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm"
+            [disabled]="guardando">
+
+            <i
+              class="fas mr-1"
+              [class.fa-save]="!guardando"
+              [class.fa-spinner]="guardando"
+              [class.fa-spin]="guardando">
+            </i>
+
+            {{
+              guardando
+                ? 'Guardando...'
+                : (
+                    idEdicion === null
+                      ? 'Guardar contacto'
+                      : 'Actualizar contacto'
+                  )
+            }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

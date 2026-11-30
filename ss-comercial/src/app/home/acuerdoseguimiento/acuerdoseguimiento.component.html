@@ -1,27 +1,76 @@
+
 <div class="content-wrapper"
-    style="background-image: url('assets/images/fondos/plataforma_fondo2.png');background-repeat: no-repeat;height: 100%;background-size: cover;">
-    <br>
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card card-primary card-outline">
-                        <div class="card-header">
-                            <h3 class="card-title" style="padding-top: 5px;">
-                                <i class="fas fa-user-alt mr-2"></i>
-                                Acuerdos de Servicio
-                            </h3>
-                            <button type="button" hidden data-toggle="modal">
-                            </button>
-                        </div>
-                        <div class="card-body">
-                            <table #dataTableAcuerdos class="table table-bordered table-striped"
-                                style="width: 100%;font-size: 11px;text-align: center;">
-                            </table>
-                        </div>
-                    </div>
-                </div>
+  style="background-image: url('assets/images/fondos/plataforma_fondo2.png');background-repeat: no-repeat;height: 100%;background-size: cover;">
+
+  <br>
+
+  <section class="content">
+
+    <div class="container-fluid">
+
+      <div class="row">
+
+        <div class="col-12">
+
+          <div class="card card-primary card-outline seguimiento-card">
+
+            <!-- ENCABEZADO -->
+            <div class="card-header encabezado-principal">
+
+              <h3 class="card-title mb-0">
+
+                <i class="fas fa-list-alt text-primary mr-2"></i>
+
+                Acuerdos de Servicio
+
+              </h3>
+
             </div>
+
+            <!-- CONTENIDO -->
+            <div class="card-body">
+
+              <!-- TÍTULO -->
+              <div class="seccion-titulo mb-3">
+
+                <i class="fas fa-table mr-2"></i>
+
+                Listado general de acuerdos de servicio
+
+              </div>
+
+              <!-- TABLA -->
+              <div class="contenedor-tabla">
+
+                <table
+                  #dataTableAcuerdos
+                  class="table table-sm tabla-acuerdos"
+                  style="width: 100%;">
+
+                </table>
+
+              </div>
+
+              <!-- LEYENDA -->
+              <div class="leyenda-acciones mt-2">
+
+                <i class="fas fa-info-circle mr-1"></i>
+
+                Utilice las opciones para revisar acuerdos,
+                consultar documentos y realizar el seguimiento.
+
+              </div>
+
+            </div>
+
+          </div>
+
         </div>
-    </section>
+
+      </div>
+
+    </div>
+
+  </section>
+
 </div>

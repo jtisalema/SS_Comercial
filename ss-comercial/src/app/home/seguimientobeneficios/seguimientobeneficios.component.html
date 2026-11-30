@@ -1,0 +1,550 @@
+
+<div class="content-wrapper"
+  style="background-image: url('assets/images/fondos/plataforma_fondo2.png');background-repeat: no-repeat;height: 100%;background-size: cover;">
+
+  <section class="content pt-3 pb-3">
+    <div class="container-fluid">
+
+      <div class="card card-primary card-outline seguimiento-card">
+
+        <!-- ENCABEZADO -->
+        <div class="card-header encabezado-principal">
+
+          <div class="d-flex align-items-center justify-content-between">
+
+            <h3 class="card-title">
+              <i class="fas fa-chart-bar text-primary mr-2"></i>
+              Seguimiento de beneficios
+            </h3>
+
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              [disabled]="cargando"
+              (click)="cargarResumen()">
+
+              <i class="fas fa-sync-alt mr-1"
+                [class.fa-spin]="cargando"></i>
+              Actualizar
+            </button>
+
+          </div>
+        </div>
+
+        <div class="card-body">
+
+          <!-- MENSAJE DE ERROR -->
+          <div *ngIf="mensajeError"
+            class="alert alert-danger alerta-compacta">
+            {{ mensajeError }}
+          </div>
+
+          <!-- CARGANDO -->
+          <div *ngIf="cargando" class="estado-carga">
+            <i class="fas fa-spinner fa-spin mr-2"></i>
+            Cargando información...
+          </div>
+
+          <div *ngIf="!cargando && !mensajeError">
+
+            <!-- INFORMACIÓN GENERAL FILTRADA -->
+            <div class="info-acuerdo mb-3">
+
+              <div class="row">
+
+                <div class="col-md-4 col-4">
+                  <span class="info-label">Clientes</span>
+                  <span class="info-value">
+                    {{ totalClientes }}
+                  </span>
+                </div>
+
+                <div class="col-md-4 col-4">
+                  <span class="info-label">Beneficios</span>
+                  <span class="info-value">
+                    {{ lstBeneficiosFiltrados.length }}
+                  </span>
+                </div>
+
+                <div class="col-md-4 col-4">
+                  <span class="info-label">
+                    Beneficios atrasados
+                  </span>
+
+                  <span class="info-value"
+                    [class.texto-excedido]="totalAtrasados > 0">
+
+                    <i *ngIf="totalAtrasados > 0"
+                      class="fas fa-exclamation-triangle mr-1"></i>
+
+                    {{ totalAtrasados }}
+                  </span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- CUADROS FINANCIEROS FILTRADOS -->
+            <div class="row mb-2">
+
+              <!-- VALOR OFRECIDO -->
+              <div class="col-xl-3 col-md-6 mb-2">
+                <div class="resumen-mini resumen-ofrecido">
+
+                  <div class="resumen-contenido">
+                    <div class="resumen-etiqueta">
+                      Valor ofrecido
+                    </div>
+
+                    <div class="resumen-numero">
+                      {{ formatearMonto(totalOfrecido) }}
+                    </div>
+                  </div>
+
+                  <i class="fas fa-wallet resumen-icono"></i>
+
+                </div>
+              </div>
+
+              <!-- GASTO GENERAL -->
+              <div class="col-xl-3 col-md-6 mb-2">
+                <div class="resumen-mini resumen-gastado">
+
+                  <div class="resumen-contenido">
+                    <div class="resumen-etiqueta">
+                      Gasto general
+                    </div>
+
+                    <div class="resumen-numero">
+                      {{ formatearMonto(totalGastado) }}
+                    </div>
+                  </div>
+
+                  <i class="fas fa-file-invoice-dollar resumen-icono"></i>
+
+                </div>
+              </div>
+
+              <!-- DIFERENCIA -->
+              <div class="col-xl-3 col-md-6 mb-2">
+                <div class="resumen-mini"
+                  [class.resumen-saldo]="totalDiferencia >= 0"
+                  [class.resumen-excedido]="totalDiferencia < 0">
+
+                  <div class="resumen-contenido">
+                    <div class="resumen-etiqueta">
+                      Diferencia / saldo
+                    </div>
+
+                    <div class="resumen-numero">
+                      {{ formatearMonto(totalDiferencia) }}
+                    </div>
+                  </div>
+
+                  <i class="fas fa-balance-scale resumen-icono"></i>
+
+                </div>
+              </div>
+
+              <!-- EJECUCIÓN -->
+              <div class="col-xl-3 col-md-6 mb-2">
+                <div class="resumen-mini resumen-ejecucion">
+
+                  <div class="resumen-contenido">
+                    <div class="resumen-etiqueta">
+                      Ejecución general
+                    </div>
+
+                    <div class="resumen-numero">
+                      {{ formatearPorcentaje(porcentajeGeneral) }}
+                    </div>
+
+                    <div class="barra-mini">
+                      <div class="barra-mini-fill"
+                        [class.barra-excedida]="porcentajeGeneral > 100"
+                        [style.width.%]="obtenerAnchoBarra(porcentajeGeneral)">
+                      </div>
+                    </div>
+                  </div>
+
+                  <i class="fas fa-chart-line resumen-icono"></i>
+
+                </div>
+              </div>
+
+            </div>
+
+            <!-- TÍTULO LISTADO -->
+            <div class="seccion-titulo mb-3">
+              <i class="fas fa-list-ul mr-2"></i>
+              Listado general de beneficios
+            </div>
+
+            <!-- FILTROS -->
+            <div class="barra-herramientas mb-2">
+              <div class="row align-items-end">
+
+                <!-- BUSCAR -->
+                <div class="col-lg-4 col-md-6 mb-2">
+
+                  <label class="filtro-label">
+                    Búsqueda
+                  </label>
+
+                  <div class="input-group input-group-sm">
+
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                      </span>
+                    </div>
+
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Cliente, RUC, beneficio o comercial..."
+                      [value]="busqueda"
+                      (input)="cambiarBusqueda($event)">
+
+                  </div>
+
+                </div>
+
+                <!-- COMERCIAL -->
+                <div class="col-lg-3 col-md-6 mb-2">
+
+                  <label class="filtro-label">
+                    Comercial responsable
+                  </label>
+
+                  <select
+                    class="form-control form-control-sm select-comercial"
+                    [value]="filtroComercial"
+                    (change)="cambiarComercial($event)">
+
+                    <option value="todos">
+                      Todos los comerciales
+                    </option>
+
+                    <option *ngFor="let comercial of lstComerciales"
+                      [value]="comercial.clave">
+                      {{ comercial.nombre }}
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <!-- ESTADOS -->
+                <div class="col-lg-3 col-md-6 mb-2">
+
+                  <label class="filtro-label">
+                    Estado del beneficio
+                  </label>
+
+                  <select
+                    class="form-control form-control-sm"
+                    [value]="filtroEstado"
+                    (change)="cambiarEstado($event)">
+
+                    <option value="todos">
+                      Todos los estados
+                    </option>
+
+                    <option value="atrasados">
+                      Atrasados
+                    </option>
+
+                    <option value="disponible">
+                      Disponible
+                    </option>
+
+                    <option value="agotado">
+                      Agotado
+                    </option>
+
+                    <option value="excedido">
+                      Excedido
+                    </option>
+
+                    <option value="sin_gastos">
+                      Sin gastos
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <!-- LIMPIAR -->
+                <div class="col-lg-2 col-md-6 mb-2">
+
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm btn-limpiar btn-block"
+                    (click)="limpiarFiltros()">
+
+                    <i class="fas fa-eraser mr-1"></i>
+                    Limpiar filtros
+
+                  </button>
+
+                </div>
+
+              </div>
+            </div>
+
+            <!-- CONTADOR -->
+            <div class="resultados-info mb-2">
+              <i class="fas fa-filter mr-1"></i>
+
+              Mostrando
+              <strong>{{ lstBeneficiosFiltrados.length }}</strong>
+              de
+              <strong>{{ lstBeneficios.length }}</strong>
+              beneficios
+            </div>
+
+            <!-- TABLA COMPACTA -->
+            <div class="contenedor-tabla">
+
+              <table class="table table-sm table-hover tabla-beneficios mb-0">
+
+                <!-- DISTRIBUCIÓN DE COLUMNAS -->
+                <colgroup>
+                  <col style="width: 5%;">
+                  <col style="width: 17%;">
+                  <col style="width: 12%;">
+                  <col style="width: 14%;">
+                  <col style="width: 9%;">
+                  <col style="width: 9%;">
+                  <col style="width: 9%;">
+                  <col style="width: 9%;">
+                  <col style="width: 9%;">
+                  <col style="width: 7%;">
+                </colgroup>
+
+                <thead>
+                  <tr>
+
+                    <th class="text-center">
+                      Acción
+                    </th>
+
+                    <th>
+                      Cliente / RUC
+                    </th>
+
+                    <th>
+                      Comercial
+                    </th>
+
+                    <th>
+                      Beneficio
+                    </th>
+
+                    <th class="text-center">
+                      Fecha límite
+                    </th>
+
+                    <th class="text-right">
+                      Ofrecido
+                    </th>
+
+                    <th class="text-right">
+                      Gastado
+                    </th>
+
+                    <th class="text-right">
+                      Diferencia
+                    </th>
+
+                    <th>
+                      Ejecución
+                    </th>
+
+                    <th class="text-center">
+                      Estado
+                    </th>
+
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  <tr
+                    *ngFor="let item of lstBeneficiosFiltrados"
+                    [class.fila-atrasada]="item.atrasado">
+
+                    <!-- ACCIÓN AL INICIO -->
+                    <td class="text-center columna-accion">
+
+                      <button
+                        type="button"
+                        class="btn-asignar"
+                        title="Asignar beneficios"
+                        aria-label="Asignar beneficios"
+                        (click)="irAsignarBeneficios(item)">
+
+                        <i class="fas fa-plus"></i>
+
+                      </button>
+
+                    </td>
+
+                    <!-- CLIENTE -->
+                    <td>
+                      <div class="nombre-cliente">
+                        {{ item.cliente }}
+                      </div>
+
+                      <small class="ruc-cliente">
+                        {{ item.ruc }}
+                      </small>
+                    </td>
+
+                    <!-- COMERCIAL -->
+                    <td>
+                      <div class="nombre-comercial">
+                        {{ item.nombresComercial }}
+                      </div>
+                    </td>
+
+                    <!-- BENEFICIO -->
+                    <td>
+                      <div class="nombre-beneficio">
+                        {{ item.nombreBeneficio }}
+                      </div>
+                    </td>
+
+                    <!-- FECHA -->
+                    <td class="text-center">
+
+                      <span class="fecha-cumplimiento"
+                        [class.fecha-atrasada]="item.atrasado">
+
+                        {{ formatearFecha(item.fechaCumplimiento) }}
+
+                      </span>
+
+                    </td>
+
+                    <!-- OFRECIDO -->
+                    <td class="text-right monto">
+                      {{ formatearMonto(item.valorBeneficio) }}
+                    </td>
+
+                    <!-- GASTADO -->
+                    <td class="text-right monto">
+                      {{ formatearMonto(item.valorGastado) }}
+                    </td>
+
+                    <!-- DIFERENCIA -->
+                    <td class="text-right monto monto-diferencia"
+                      [class.texto-saldo]="item.diferencia >= 0 && !item.atrasado"
+                      [class.texto-excedido]="item.diferencia < 0 || item.atrasado">
+
+                      {{ formatearMonto(item.diferencia) }}
+
+                    </td>
+
+                    <!-- EJECUCIÓN -->
+                    <td class="col-ejecucion">
+
+                      <div class="porcentaje-texto">
+                        {{ formatearPorcentaje(item.porcentaje) }}
+                      </div>
+
+                      <div class="barra-tabla">
+                        <div class="barra-tabla-fill"
+                          [class.barra-excedida]="item.estado === 'excedido' || item.atrasado"
+                          [class.barra-agotada]="item.estado === 'agotado'"
+                          [style.width.%]="obtenerAnchoBarra(item.porcentaje)">
+                        </div>
+                      </div>
+
+                    </td>
+
+                    <!-- ESTADO -->
+                    <td class="text-center">
+
+                      <span class="etiqueta-estado"
+                        [class.estado-atrasado]="item.atrasado"
+                        [class.estado-disponible]="item.estado === 'disponible' && !item.atrasado"
+                        [class.estado-agotado]="item.estado === 'agotado' && !item.atrasado"
+                        [class.estado-excedido]="item.estado === 'excedido' && !item.atrasado"
+                        [class.estado-sin_gastos]="item.estado === 'sin_gastos' && !item.atrasado">
+
+                        {{ obtenerTextoEstado(item) }}
+
+                      </span>
+
+                    </td>
+
+                  </tr>
+
+                  <!-- SIN RESULTADOS -->
+                  <tr *ngIf="lstBeneficiosFiltrados.length === 0">
+
+                    <td colspan="10" class="text-center text-muted p-4">
+                      No existen beneficios para mostrar.
+                    </td>
+
+                  </tr>
+
+                </tbody>
+
+                <!-- TOTALES FILTRADOS -->
+                <tfoot *ngIf="lstBeneficiosFiltrados.length > 0">
+
+                  <tr class="fila-total">
+
+                    <td colspan="5">
+                      TOTAL FILTRADO
+                    </td>
+
+                    <td class="text-right">
+                      {{ formatearMonto(totalOfrecido) }}
+                    </td>
+
+                    <td class="text-right">
+                      {{ formatearMonto(totalGastado) }}
+                    </td>
+
+                    <td class="text-right"
+                      [class.texto-saldo]="totalDiferencia >= 0"
+                      [class.texto-excedido]="totalDiferencia < 0">
+
+                      {{ formatearMonto(totalDiferencia) }}
+
+                    </td>
+
+                    <td colspan="2"></td>
+
+                  </tr>
+
+                </tfoot>
+
+              </table>
+
+            </div>
+
+            <!-- LEYENDA -->
+            <div class="leyenda-atrasados mt-2">
+
+              <i class="fas fa-circle mr-1"></i>
+
+              Las filas rojas corresponden a beneficios
+              con fecha vencida y saldo pendiente.
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+</div>

@@ -1,6 +1,395 @@
-::ng-deep table.dataTable tbody tr:hover td {
-    background-color: #eef5ff !important;
-    opacity: 0.85;
-    transition: 0.2s;
-    cursor: pointer;
+
+:host {
+  display: block;
+}
+
+/* TARJETA PRINCIPAL */
+
+.seguimiento-card {
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(18, 38, 63, 0.05);
+}
+
+.seguimiento-card > .card-body {
+  padding: 12px;
+  font-size: 11px;
+}
+
+/* ENCABEZADO */
+
+.encabezado-principal {
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.encabezado-principal .card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+}
+
+/* TÍTULO */
+
+.seccion-titulo {
+  background: #f8f9fa;
+  border-left: 4px solid #0d6efd;
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0d6efd;
+}
+
+/* CONTENEDOR DE TABLA */
+
+.contenedor-tabla {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #e6eaf0;
+  border-radius: 5px;
+}
+
+/* TABLA PRINCIPAL */
+
+:host ::ng-deep table.dataTable.tabla-acuerdos {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+  margin: 0 !important;
+  font-size: 10px;
+}
+
+/* ENCABEZADOS */
+
+:host ::ng-deep table.dataTable.tabla-acuerdos thead th {
+  background-color: #f4f6f9 !important;
+  color: #495565;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 8px 5px !important;
+  vertical-align: middle;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  border-top: 0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+/* FILAS */
+
+:host ::ng-deep table.dataTable.tabla-acuerdos tbody td {
+  padding: 7px 5px !important;
+  color: #344054;
+  font-size: 10px;
+  line-height: 1.3;
+  vertical-align: middle;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  border-top: 1px solid #eef1f4 !important;
+  background: #fff;
+}
+
+/* FILAS ALTERNADAS */
+
+:host ::ng-deep table.dataTable.tabla-acuerdos tbody tr:nth-child(even) td {
+  background-color: #fbfcfe;
+}
+
+/* HOVER */
+
+:host ::ng-deep table.dataTable.tabla-acuerdos tbody tr:hover td {
+  background-color: #eef5ff !important;
+  transition: background-color 0.2s ease;
+}
+
+/* COLUMNA ID */
+
+:host ::ng-deep .tabla-acuerdos .columna-id {
+  font-size: 10px;
+  font-weight: 600;
+  color: #667085;
+}
+
+/* CLIENTE */
+
+:host ::ng-deep .tabla-acuerdos td.columna-cliente {
+  font-size: 10px;
+  font-weight: 600;
+  color: #344054;
+  text-align: left;
+}
+
+/* USUARIO */
+
+:host ::ng-deep .tabla-acuerdos td.columna-usuario {
+  font-size: 10px;
+  font-weight: 500;
+  color: #49647c;
+  text-align: left;
+}
+
+/* FECHAS */
+
+:host ::ng-deep .tabla-acuerdos td.columna-fecha {
+  font-size: 10px;
+  color: #667085;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ETIQUETAS DE ESTADO */
+
+:host ::ng-deep .estado-tabla {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 4px 7px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:host ::ng-deep .estado-pendiente {
+  background: #fff3cd;
+  color: #9a6700;
+}
+
+:host ::ng-deep .estado-completo {
+  background: #e7f6ee;
+  color: #1c7853;
+}
+
+:host ::ng-deep .estado-otro {
+  background: #edf1f6;
+  color: #667085;
+}
+
+/* GRUPO DE BOTONES */
+
+:host ::ng-deep .grupo-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+}
+
+/* BOTONES DE ACCIÓN */
+
+:host ::ng-deep .accion-tabla {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s ease;
+}
+
+:host ::ng-deep .accion-tabla:hover {
+  transform: scale(1.05);
+}
+
+:host ::ng-deep .accion-tabla:focus {
+  outline: 2px solid #8eacd1;
+  outline-offset: 2px;
+}
+
+/* REVISAR */
+
+:host ::ng-deep .accion-editar {
+  background: #e6f0ff;
+  color: #2866b6;
+}
+
+:host ::ng-deep .accion-editar:hover {
+  background: #2866b6;
+  color: #fff;
+}
+
+/* DOCUMENTO */
+
+:host ::ng-deep .accion-documento {
+  background: #e7f6ee;
+  color: #21815e;
+}
+
+:host ::ng-deep .accion-documento:hover {
+  background: #21815e;
+  color: #fff;
+}
+
+/* SEGUIMIENTO */
+
+:host ::ng-deep .accion-seguimiento {
+  background: #fff3d6;
+  color: #b77900;
+}
+
+:host ::ng-deep .accion-seguimiento:hover {
+  background: #d99513;
+  color: #fff;
+}
+
+/* ELIMINAR - EXCLUSIVO ROL 30 */
+
+:host ::ng-deep .accion-eliminar {
+  background: #fdecea;
+  color: #c62828;
+}
+
+:host ::ng-deep .accion-eliminar:hover {
+  background: #c62828;
+  color: #fff;
+}
+
+:host ::ng-deep .accion-eliminar:focus {
+  outline: 2px solid #ef9a9a;
+  outline-offset: 2px;
+}
+
+/* BUSCADOR DATATABLES */
+
+:host ::ng-deep .dataTables_wrapper .dataTables_filter {
+  margin-bottom: 12px;
+  text-align: right;
+}
+
+:host ::ng-deep .dataTables_wrapper .dataTables_filter label {
+  color: #667085;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+:host ::ng-deep .dataTables_wrapper .dataTables_filter input {
+  height: 31px;
+  border: 1px solid #d9e0e8;
+  border-radius: 5px;
+  background-color: #fff;
+  color: #344054;
+  font-size: 11px;
+  padding: 5px 9px;
+  margin-left: 7px;
+  outline: none;
+}
+
+:host ::ng-deep .dataTables_wrapper .dataTables_filter input:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.08);
+}
+
+/* PAGINACIÓN */
+
+:host ::ng-deep .dataTables_wrapper .dataTables_paginate {
+  margin-top: 10px;
+  padding-top: 0;
+}
+
+:host ::ng-deep .dataTables_wrapper .paginate_button {
+  font-size: 10px !important;
+  border-radius: 5px !important;
+  padding: 4px 9px !important;
+}
+
+:host ::ng-deep .dataTables_wrapper .paginate_button.current {
+  background: #e8f0ff !important;
+  border: 1px solid #c9dbff !important;
+  color: #2866b6 !important;
+}
+
+/* SIN REGISTROS */
+
+:host ::ng-deep table.dataTable.tabla-acuerdos td.dataTables_empty {
+  text-align: center !important;
+  padding: 25px 10px !important;
+  color: #98a2b3;
+  background: #fafbfc !important;
+}
+
+/* LEYENDA */
+
+.leyenda-acciones {
+  font-size: 10px;
+  color: #667085;
+}
+
+.leyenda-acciones i {
+  color: #0d6efd;
+}
+
+/* PANTALLAS MEDIANAS */
+
+@media (max-width: 1200px) {
+
+  :host ::ng-deep table.dataTable.tabla-acuerdos thead th,
+  :host ::ng-deep table.dataTable.tabla-acuerdos tbody td {
+    font-size: 9px;
+    padding: 6px 3px !important;
+  }
+
+  :host ::ng-deep .estado-tabla {
+    font-size: 8px;
+    padding: 3px 5px;
+  }
+
+  :host ::ng-deep .accion-tabla {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  :host ::ng-deep .grupo-acciones {
+    gap: 3px;
+  }
+
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 767px) {
+
+  .seguimiento-card > .card-body {
+    padding: 8px;
+  }
+
+  .encabezado-principal {
+    padding: 9px;
+  }
+
+  .encabezado-principal .card-title {
+    font-size: 13px;
+  }
+
+  :host ::ng-deep table.dataTable.tabla-acuerdos thead th,
+  :host ::ng-deep table.dataTable.tabla-acuerdos tbody td {
+    font-size: 8px;
+    padding: 5px 2px !important;
+  }
+
+  :host ::ng-deep .accion-tabla {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+
+  :host ::ng-deep .estado-tabla {
+    font-size: 8px;
+    padding: 3px;
+  }
+
+  :host ::ng-deep .dataTables_wrapper .dataTables_filter {
+    text-align: left;
+  }
+
 }

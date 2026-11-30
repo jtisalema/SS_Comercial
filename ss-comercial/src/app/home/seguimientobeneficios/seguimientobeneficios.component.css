@@ -1,0 +1,532 @@
+
+:host {
+  display: block;
+}
+
+/* TARJETA PRINCIPAL */
+
+.seguimiento-card {
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(18, 38, 63, 0.05);
+}
+
+.seguimiento-card > .card-body {
+  padding: 12px;
+  font-size: 11px;
+}
+
+/* ENCABEZADO */
+
+.encabezado-principal {
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.encabezado-principal .card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+}
+
+/* INFORMACIÓN GENERAL */
+
+.info-acuerdo {
+  background: #f8f9fb;
+  border: 1px solid #e7ebef;
+  border-radius: 5px;
+  padding: 7px 10px;
+}
+
+.info-label {
+  display: block;
+  font-size: 10px;
+  color: #718096;
+}
+
+.info-value {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #344054;
+}
+
+/* CUADROS RESUMEN */
+
+.resumen-mini {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 62px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e7ebef;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.resumen-contenido {
+  min-width: 0;
+}
+
+.resumen-etiqueta {
+  font-size: 10px;
+  color: #667085;
+}
+
+.resumen-numero {
+  font-size: 16px;
+  font-weight: 700;
+  color: #344054;
+  overflow-wrap: anywhere;
+}
+
+.resumen-icono {
+  font-size: 21px;
+  opacity: 0.18;
+  margin-left: 6px;
+}
+
+.resumen-ofrecido {
+  border-left: 3px solid #0d6efd;
+}
+
+.resumen-gastado {
+  border-left: 3px solid #f5a623;
+}
+
+.resumen-saldo {
+  border-left: 3px solid #25976e;
+}
+
+.resumen-excedido {
+  border-left: 3px solid #dc3545;
+}
+
+.resumen-ejecucion {
+  border-left: 3px solid #7355ae;
+}
+
+.resumen-saldo .resumen-numero {
+  color: #21815e;
+}
+
+.resumen-excedido .resumen-numero {
+  color: #c93443;
+}
+
+/* BARRAS DE PROGRESO */
+
+.barra-mini,
+.barra-tabla {
+  height: 4px;
+  background: #e9edf3;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.barra-mini {
+  max-width: 125px;
+  margin-top: 5px;
+}
+
+.barra-mini-fill,
+.barra-tabla-fill {
+  height: 100%;
+  background: #4b87dd;
+  border-radius: 5px;
+}
+
+.barra-excedida {
+  background: #dc3545;
+}
+
+.barra-agotada {
+  background: #25976e;
+}
+
+/* TÍTULO */
+
+.seccion-titulo {
+  background: #f8f9fa;
+  border-left: 4px solid #0d6efd;
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0d6efd;
+}
+
+/* FILTROS */
+
+.barra-herramientas {
+  padding: 4px 0;
+}
+
+.filtro-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: #667085;
+  margin-bottom: 4px;
+}
+
+.barra-herramientas .form-control,
+.barra-herramientas .input-group-text {
+  font-size: 11px;
+  height: 30px;
+}
+
+.select-comercial {
+  font-size: 11px;
+  color: #344054;
+  background: #fff;
+  cursor: pointer;
+}
+
+.btn-limpiar {
+  height: 30px;
+  font-size: 11px;
+  color: #607080;
+  border: 1px solid #e4e7ec;
+}
+
+.resultados-info {
+  font-size: 10px;
+  color: #667085;
+  text-align: right;
+}
+
+/* TABLA SIN ANCHO MÍNIMO */
+
+.contenedor-tabla {
+  width: 100%;
+  border: 1px solid #e6eaf0;
+  border-radius: 5px;
+  overflow: visible;
+}
+
+.tabla-beneficios {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
+  font-size: 10px;
+  margin-bottom: 0;
+}
+
+/* COLUMNAS Y TEXTOS COMPACTOS */
+
+.tabla-beneficios th {
+  padding: 6px 4px;
+  vertical-align: middle;
+  background: #f4f6f9;
+  color: #495565;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-top: 0;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tabla-beneficios td {
+  padding: 6px 4px;
+  vertical-align: middle;
+  font-size: 10px;
+  line-height: 1.25;
+  border-top: 1px solid #eef1f4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tabla-beneficios tbody tr:hover > td {
+  background-color: #f8fbff;
+}
+
+/* ACCIÓN PRIMERA COLUMNA */
+
+.columna-accion {
+  text-align: center;
+}
+
+.btn-asignar {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 5px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s ease;
+}
+
+.btn-asignar:hover {
+  background: #2e7d32;
+  color: #fff;
+}
+
+.btn-asignar:focus {
+  outline: 2px solid #77b78c;
+  outline-offset: 2px;
+}
+
+/* CLIENTE */
+
+.nombre-cliente {
+  font-size: 10px;
+  font-weight: 600;
+  color: #344054;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ruc-cliente {
+  font-size: 9px;
+  color: #98a2b3;
+}
+
+/* COMERCIAL */
+
+.nombre-comercial {
+  font-size: 10px;
+  font-weight: 500;
+  color: #49647c;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* BENEFICIO */
+
+.nombre-beneficio {
+  font-size: 10px;
+  font-weight: 500;
+  color: #344054;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* FECHA */
+
+.fecha-cumplimiento {
+  color: #667085;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.fecha-atrasada {
+  color: #c62828;
+  font-weight: 700;
+}
+
+/* MONTOS */
+
+.monto {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.monto-diferencia {
+  font-weight: 600;
+}
+
+.texto-saldo {
+  color: #258360;
+  font-weight: 600;
+}
+
+.texto-excedido {
+  color: #c93443;
+  font-weight: 600;
+}
+
+/* EJECUCIÓN */
+
+.col-ejecucion {
+  min-width: 0;
+}
+
+.porcentaje-texto {
+  font-size: 10px;
+  color: #5b6575;
+  margin-bottom: 3px;
+}
+
+.barra-tabla {
+  width: 100%;
+  max-width: 100px;
+}
+
+/* ESTADOS */
+
+.etiqueta-estado {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 3px 5px;
+  border-radius: 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.estado-disponible {
+  background: #e7f6ee;
+  color: #1c7853;
+}
+
+.estado-sin_gastos {
+  background: #edf1f6;
+  color: #667085;
+}
+
+.estado-agotado {
+  background: #e4efff;
+  color: #2866b6;
+}
+
+.estado-excedido {
+  background: #fdecef;
+  color: #c12f44;
+}
+
+.estado-atrasado {
+  background: #f8d7da;
+  color: #a71d2a;
+  font-weight: 700;
+}
+
+/* FILAS ATRASADAS */
+
+.tabla-beneficios tbody tr.fila-atrasada > td {
+  background-color: #fff0f1;
+  border-top-color: #f6d4d8;
+}
+
+.tabla-beneficios tbody tr.fila-atrasada:hover > td {
+  background-color: #ffe2e5;
+}
+
+.tabla-beneficios tbody tr.fila-atrasada > td:first-child {
+  border-left: 3px solid #dc3545;
+}
+
+.tabla-beneficios tbody tr.fila-atrasada .nombre-cliente,
+.tabla-beneficios tbody tr.fila-atrasada .nombre-comercial {
+  color: #a71d2a;
+}
+
+/* TOTALES */
+
+.tabla-beneficios tfoot .fila-total td {
+  background: #f5f7fb;
+  border-top: 2px solid #d8e1ed;
+  padding: 8px 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* LEYENDA */
+
+.leyenda-atrasados {
+  color: #667085;
+  font-size: 10px;
+}
+
+.leyenda-atrasados i {
+  color: #dc3545;
+  font-size: 9px;
+}
+
+/* CARGA Y ERRORES */
+
+.estado-carga {
+  text-align: center;
+  padding: 30px;
+  color: #667085;
+  background: #fafbfc;
+  border: 1px dashed #e1e6ec;
+  border-radius: 5px;
+}
+
+.alerta-compacta {
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
+/* PANTALLAS MEDIANAS */
+
+@media (max-width: 1200px) {
+
+  .tabla-beneficios th,
+  .tabla-beneficios td {
+    font-size: 9px;
+    padding: 5px 3px;
+  }
+
+  .nombre-cliente,
+  .nombre-comercial,
+  .nombre-beneficio,
+  .fecha-cumplimiento,
+  .monto {
+    font-size: 9px;
+  }
+
+  .etiqueta-estado {
+    font-size: 8px;
+    padding: 3px;
+  }
+
+  .btn-asignar {
+    width: 22px;
+    height: 22px;
+  }
+
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-width: 767px) {
+
+  .seguimiento-card > .card-body {
+    padding: 8px;
+  }
+
+  .resumen-mini {
+    min-height: 58px;
+    padding: 7px;
+  }
+
+  .resumen-numero {
+    font-size: 14px;
+  }
+
+  .resumen-icono {
+    font-size: 18px;
+  }
+
+  .tabla-beneficios th,
+  .tabla-beneficios td {
+    font-size: 8px;
+    padding: 4px 2px;
+  }
+
+  .nombre-cliente,
+  .nombre-comercial,
+  .nombre-beneficio,
+  .monto,
+  .fecha-cumplimiento {
+    font-size: 8px;
+  }
+
+  .resultados-info {
+    text-align: left;
+  }
+
+}
